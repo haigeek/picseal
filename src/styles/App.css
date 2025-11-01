@@ -6,7 +6,7 @@
 @import url('https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Bold.min.css');
 
 :root {
-    --banner-scale: 0.8; /* 基准缩放比例 */
+    --banner-scale: 0.8;
     --base-padding: 20px;
     --base-title-size: 18px;
     --base-text-size: 12px;
@@ -21,100 +21,225 @@
     --font-weight-black: 900;
     --current-font-weight: var(--font-weight-bold);
     --font-family-default: system-ui, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-    --font-family-misans: "MiSans", var(--font-family-default); /* 添加 MiSans 字体 */
+    --font-family-misans: 'MiSans', var(--font-family-default);
     --font-family-caveat: 'Caveat', cursive;
-    --font-family-helvetica: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-family-futura: Futura, "Trebuchet MS", Arial, sans-serif;
-    --font-family-avenir: Avenir, "Avenir Next", "Segoe UI", sans-serif;
-    --font-family-didot: Didot, "Bodoni MT", "Times New Roman", serif;
+    --font-family-helvetica: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-family-futura: Futura, 'Trebuchet MS', Arial, sans-serif;
+    --font-family-avenir: Avenir, 'Avenir Next', 'Segoe UI', sans-serif;
+    --font-family-didot: Didot, 'Bodoni MT', 'Times New Roman', serif;
     --current-font-family: var(--font-family-default);
+    --form-control-width: 264px;
+    --preview-width: 720px;
+}
+
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    margin: 0;
 }
 
 #app {
-    width: 800px;
+    width: 100%;
+}
+
+.app-container {
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 20px 0;
+    padding: 24px 16px 48px;
 }
 
-.picseal-title {
-    font-family: var(--font-family-caveat), system-ui;
+.workspace {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
 }
 
-.picseal-description {
-    font-family: var(--font-family-misans), system-ui;
+.workspace-headings {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 32px;
+    margin-bottom: 16px;
+    align-items: center;
+}
+
+.workspace-preview {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.workspace-editor {
+    flex: 0 0 360px;
+    min-width: 300px;
+}
+
+
+.github-corner {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 10;
 }
 
 .preview-box {
-    margin-bottom: 16px;
+    background: transparent;
+    box-sizing: border-box;
 }
 
+.preview-board {
+    width: 100%;
+    max-width: var(--preview-width);
+    margin: 0 auto;
+    background: transparent;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.props-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.props-actions .export-button {
+    margin-left: 0;
+}
 .preview {
-    box-shadow: 7px 4px 15px #ccc;
+    width: 100%;
+}
+
+.preview--light {
     background: #fff;
 }
 
+.preview--dark {
+    background: #000;
+}
+
+
+.preview-info--glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    isolation: isolate;
+}
+
+.preview-info--glass::before {
+    content: '';
+    position: absolute;
+    inset: -6% -6% -6% -6%;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(255, 244, 229, 0.82) 0%, rgba(240, 231, 255, 0.78) 40%, rgba(208, 231, 255, 0.74) 100%);
+    filter: blur(0px);
+}
+
+.preview-info--glass::after {
+    content: '';
+    position: absolute;
+    inset: -35% -25%;
+    z-index: -1;
+    background: radial-gradient(circle at 20% 20%, rgba(255, 178, 132, 0.25), transparent 52%),
+                radial-gradient(circle at 80% 0%, rgba(111, 190, 255, 0.23), transparent 55%),
+                radial-gradient(circle at 50% 120%, rgba(178, 202, 255, 0.25), transparent 50%);
+    mix-blend-mode: screen;
+    opacity: 0.9;
+}
+
+.preview-info--glass {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+}
+
+.preview--dark .preview-info--glass {
+    background: rgba(20, 22, 30, 0.48);
+}
+
+.preview--dark .preview-info--glass::before {
+    background: linear-gradient(135deg, rgba(50, 56, 72, 0.82) 0%, rgba(82, 90, 108, 0.68) 45%, rgba(122, 135, 159, 0.58) 100%);
+}
+
+.preview--dark .preview-info--glass::after {
+    background: radial-gradient(circle at 10% 15%, rgba(255, 158, 118, 0.22), transparent 55%),
+                radial-gradient(circle at 85% -5%, rgba(119, 190, 255, 0.26), transparent 60%),
+                radial-gradient(circle at 55% 120%, rgba(116, 148, 255, 0.22), transparent 55%);
+    mix-blend-mode: lighten;
+    opacity: 0.8;
+}
+
 .preview-picture {
-    max-width: 100%;
-    transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
-    opacity: 0; /* 初始透明度 */
-    transform: scale(0.95); /* 初始缩放 */
+    width: 100%;
+    display: block;
+    transition: opacity 0.6s ease-in-out;
+    opacity: 0;
 }
 
 .preview-picture.loaded {
-    opacity: 1; /* 加载完成后设置为不透明 */
-    transform: scale(1); /* 恢复到正常大小 */
+    opacity: 1;
 }
 
 .preview-picture.fade {
-    opacity: 0; /* 在切换时设置为透明 */
-    transform: scale(0.95); /* 在切换时缩小 */
+    opacity: 0;
 }
+
 
 .preview-info {
     padding: calc(var(--base-padding) * var(--banner-scale));
     display: flex;
-    flex-direction: row; /* Keep it as row for horizontal layout */
+    flex-direction: row;
+    align-items: center;
     font-family: var(--current-font-family), system-ui;
-    align-items: center; /* Align items vertically centered */
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
 }
+
+.preview--dark .preview-info {
+    color: #f5f5f5;
+}
+
+.preview-info--glass {
+    color: rgba(34, 36, 41, 0.95);
+}
+
+.preview--dark .preview-info--glass {
+    color: rgba(248, 249, 252, 0.92);
+}
+
 
 .preview-info-left {
     flex-grow: 1;
-    width: auto; /* Allow it to size based on content */
+    width: auto;
     position: relative;
-    display: flex;
-    flex-direction: column; /* Stack items vertically */
-    align-items: flex-start;
-    justify-content: center; /* Center items vertically */
-}
-
-.preview-info-split {
-    border-left: 2px solid #ddd;
-    height: calc(var(--base-height) * var(--banner-scale));
-    margin-top: calc(var(--base-margin) * var(--banner-scale));
-    margin-right: 12px;
-    margin-left: 12px;
-}
-
-.preview-info-right {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
+    gap: 6px;
+    padding-right: calc(var(--base-height) * var(--banner-scale) * 3.2);
+    min-height: calc(var(--base-height) * var(--banner-scale) * 1.1);
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-.preview-info-model,
-.preview-info-device {
-    font-weight: var(--current-font-weight);
-    font-size: calc(var(--base-title-size) * var(--banner-scale) * var(--current-font-size));
-    white-space: nowrap; /* Prevent line breaks */
+.preview-info-left--brand-only {
+    padding-right: 0;
 }
 
-.preview-info-date,
-.preview-info-gps {
-    font-size: calc(var(--base-text-size) * var(--banner-scale) * var(--current-font-size));
-    color: #aaa;
-    white-space: nowrap; /* Prevent line breaks */
+.preview-info-left--no-logo {
+    padding-right: 0;
 }
 
 .preview-info-brand {
@@ -130,137 +255,247 @@
     height: calc(var(--base-height) * var(--banner-scale));
 }
 
-/* Exhibition Styles */
-.exhibition {
+.preview--dark .preview-info-brand img.brand-logo--invert {
+    filter: invert(1) brightness(1.6);
+}
+
+.preview-info-split {
+    border-left: 2px solid #ddd;
+    height: calc(var(--base-height) * var(--banner-scale) * 1.2);
+    margin-top: calc(var(--base-margin) * var(--banner-scale) * 0.5);
+    margin-right: 16px;
+    margin-left: 16px;
+}
+
+.preview--dark .preview-info-split {
+    border-left-color: rgba(255, 255, 255, 0.25);
+}
+
+
+.preview-info-right {
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     justify-content: center;
-    margin-top: 20px;
-    margin-bottom: 20px;
-    gap: 1rem;
-    padding: 1rem;
+    gap: 6px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-.exhibition .ant-btn {
-    transition: background-color 0.3s ease, transform 0.2s ease;
+.preview-info-model,
+.preview-info-device {
+    font-weight: var(--current-font-weight);
+    font-size: calc(var(--base-title-size) * var(--banner-scale) * var(--current-font-size) * 1.05);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.exhibition .ant-btn:hover {
-    background-color: #4a90e2;
-    transform: translateY(-2px);
+.preview--dark .preview-info-model,
+.preview--dark .preview-info-device {
+    color: #fff;
 }
 
-.op {
+.preview-info--glass .preview-info-model,
+.preview-info--glass .preview-info-device {
+    color: rgba(34, 36, 41, 0.95);
+}
+
+.preview--dark .preview-info--glass .preview-info-model,
+.preview--dark .preview-info--glass .preview-info-device {
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.preview-info-date,
+.preview-info-gps {
+    font-size: calc(var(--base-text-size) * var(--banner-scale) * var(--current-font-size) * 1.05);
+    color: #aaa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preview--dark .preview-info-date,
+.preview--dark .preview-info-gps {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.preview-info--glass .preview-info-date,
+.preview-info--glass .preview-info-gps {
+    color: rgba(60, 64, 74, 0.7);
+}
+
+.preview--dark .preview-info--glass .preview-info-date,
+.preview--dark .preview-info--glass .preview-info-gps {
+    color: rgba(235, 238, 245, 0.75);
+}
+
+
+.theme-panel {
+    margin: 0 0 16px;
     display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    gap: 1rem;
-    padding: 1rem;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
 }
 
-.op .ant-btn {
-    transition: background-color 0.3s ease, transform 0.2s ease;
+.theme-panel .switch-title {
+    margin-right: 8px;
 }
 
-.op .ant-btn:hover {
-    background-color: #4a90e2;
-    transform: translateY(-2px);
+.sample-brand-control {
+    margin: 0 auto;
 }
 
-/* Props Section Styles */
+.props-theme-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.props-theme-controls .switch-title {
+    margin-right: 8px;
+}
+
+.theme-control-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.theme-control-row--full {
+    width: 100%;
+}
+
+.sample-brand-select {
+    min-width: 180px;
+}
+
+.scale-control {
+    min-width: 220px;
+    flex: 1 1 220px;
+}
+
+.scale-slider {
+    min-width: 160px;
+    flex: 1;
+}
+
+.theme-panel .ant-radio-button-wrapper {
+    font-size: 12px;
+    padding: 2px 14px;
+}
 
 .props {
-    margin-top: 24px;
+    position: sticky;
+    top: 24px;
 }
 
-.props .ant-form-horizontal .ant-form-item {
-    margin-top: 16px;
-    margin-bottom: 16px;
-}
-
-.props-title {
-    margin-bottom: 16px; /* Space below the title */
-    color: #2c3e50; /* Darker color for the title */
-    font-weight: 600; /* Bold title for emphasis */
-}
 
 .props-option {
-    background-color: #ffffff; /* White background for the props container */
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); /* Deeper shadow for more depth */
-    border-radius: 12px; /* Rounded corners for a modern look */
-    padding: 24px; /* Increased padding for better spacing */
-    transition: transform 0.2s ease; /* Smooth transition for hover effect */
+    background-color: #ffffff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 24px;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .props-option:hover {
-    transform: translateY(-2px); /* Lift effect on hover */
+    transform: translateY(-2px);
 }
 
-/* Input and Select Styles */
-.ant-input,
-.ant-select-selector {
-    border-radius: 8px; /* Rounded corners for inputs and selects */
-    border: 1px solid #d9d9d9; /* Light gray border */
-    transition: border-color 0.3s ease, box-shadow 0.3s ease; /* Smooth transition for focus effects */
-    padding: 10px; /* Increased padding for better usability */
+
+.props-option .ant-input,
+.props-option .ant-input-affix-wrapper,
+.props-option .ant-input-number,
+.props-option .ant-select {
+    width: var(--form-control-width);
+    max-width: 100%;
 }
 
-.ant-input:focus,
-.ant-select-selector:focus {
-    border-color: #007bff; /* Blue border on focus */
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2); /* Subtle blue shadow on focus */
+.brand-field .ant-select {
+    width: var(--form-control-width);
 }
 
-/* Slider Styles */
-.ant-slider {
-    margin-top: 8px; /* Space above the slider */
+
+.props-option .ant-select-selector {
+    width: 100% !important;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
 }
 
-/* Typography Styles */
-.ant-typography {
-    color: #333; /* Darker text color for better readability */
+.props-option .ant-select-selection-item,
+.props-option .ant-select-selection-placeholder {
+    display: inline-flex;
+    align-items: center;
 }
 
-/* Button Styles */
-.ant-btn {
-    border-radius: 8px; /* Rounded corners for buttons */
-    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transition for hover effects */
+.props-option .ant-slider {
+    width: 100%;
 }
 
-.ant-btn:hover {
-    background-color: #0056b3; /* Darker blue on hover */
-    transform: translateY(-2px); /* Lift effect on hover */
+.props-option .ant-radio-button-wrapper {
+    font-size: 12px;
+    padding: 2px 10px;
 }
 
-/* Switch Styles */
-.switch-title {
-    color: #aaa; /* Light gray color for the title */
+.label-with-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.label-with-switch span {
+    font-size: 14px;
+    color: #666;
     font-family: var(--current-font-family), system-ui;
-    font-size: 12px; /* Font size for the title */
+    font-weight: 500;
 }
 
-.ant-switch {
-    border-radius: 20px; /* Rounded corners for a modern look */
-    background-color: #e0e0e0; /* Light gray background color */
-    transition: background-color 0.3s ease; /* Smooth transition for background color */
+.label-with-switch .ant-switch {
+    transform: scale(0.88);
+    margin-left: auto;
 }
 
-.ant-switch-checked {
-    background-color: #a0c4ff; /* Light blue background color when checked */
+.brand-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.ant-switch-checked:hover {
-    background-color: #8ab8ff; /* Lighter shade on hover when checked */
+.brand-option-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
 }
 
-/* Tooltip Styles */
-.ant-tooltip {
-    border-radius: 8px; /* Rounded corners for tooltips */
-    background-color: #f0f0f0; /* Light background for better contrast */
-    color: #333; /* Dark text for readability */
-    padding: 8px; /* Padding for better spacing */
-    font-size: 14px; /* Font size for tooltip text */
+
+
+
+
+
+.switch-title {
+    color: #666;
+    font-family: var(--current-font-family), system-ui;
+    font-size: 14px;
+    font-weight: 500;
 }
 
-.ant-tooltip-arrow {
-    border-color: #f0f0f0; /* Match arrow color with tooltip background */
+.props-option .ant-form-item-label > label {
+    font-size: 14px;
+    font-family: var(--current-font-family), system-ui;
+    font-weight: 500;
+    color: #666;
 }
+
+
+
+

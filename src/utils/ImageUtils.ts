@@ -1,4 +1,4 @@
-import type { ExifData, ExifParamsForm } from '../types'
+import type { ExifParamsForm } from '../types'
 import moment from 'moment'
 import { BrandsList } from './BrandUtils'
 
@@ -9,7 +9,7 @@ export const DefaultPictureExif = {
   device: '75mm f/1.8 1/33s ISO800',
   brand: 'leica',
   brand_url: './brand/leica.svg',
-  scale: 0.8,
+  scale: 0.7,
   fontSize: 'normal',
   fontWeight: 'bold',
   fontFamily: 'misans',
@@ -29,12 +29,20 @@ export const ExhibitionImages = [
 ]
 
 // 格式化 GPS 数据
-export function formatGPS(gps: string | undefined, gpsRef: string | undefined): string {
-  if (!gps)
+export function formatGPS(gps: number[] | string | undefined, gpsRef: string | undefined): string {
+  if (!gps || (Array.isArray(gps) && gps.length === 0))
     return ''
-  const [degrees, minutes, seconds, dir] = gps
-    .match(/(\d+\.?\d*)|([NSWE]$)/gim)
-    .map(item => (!Number.isNaN(Number(item)) ? `${~~item}`.padStart(2, '0') : item))
+  if (Array.isArray(gps)) {
+    const [deg = 0, min = 0, sec = 0] = gps
+    const degrees = `${Math.floor(Number(deg) || 0)}`.padStart(2, '0')
+    const minutes = `${Math.floor(Number(min) || 0)}`.padStart(2, '0')
+    const seconds = `${Math.round(Number(sec) || 0)}`.padStart(2, '0')
+    return `${degrees}°${minutes}'${seconds}"${gpsRef || ''}`.trim()
+  }
+  const matches = gps.match(/(\d+\.?\d*)|([NSWE]$)/gim)
+  if (!matches)
+    return ''
+  const [degrees, minutes, seconds, dir] = matches.map(item => (!Number.isNaN(Number(item)) ? `${~~item}`.padStart(2, '0') : item))
   if (gpsRef)
     return `${degrees}°${minutes}'${seconds}"${gpsRef}`
   else if (dir)
@@ -43,7 +51,7 @@ export function formatGPS(gps: string | undefined, gpsRef: string | undefined): 
 }
 
 // 格式化品牌
-export function formatBrand(make: string | undefined): string {
+export function formatBrand(make: string | undefined): string | undefined {
   if ((make || '') === 'Arashi Vision') {
     return 'insta360'
   }
@@ -53,22 +61,30 @@ export function formatBrand(make: string | undefined): string {
       return b
     }
   }
-  return brand
+  return brand || undefined
 }
 
 // 格式化曝光时间
-export function formatExposureTime(exposureTime: string | undefined): string {
-  if (!exposureTime)
+export function formatExposureTime(exposureTime: number | string | undefined): string {
+  if (exposureTime === undefined || exposureTime === null)
     return ''
+  if (typeof exposureTime === 'number') {
+    if (exposureTime === 0)
+      return ''
+    if (exposureTime >= 1)
+      return `${Math.round(exposureTime)}`
+    const denominator = Math.round(1 / exposureTime)
+    return denominator ? `1/${denominator}` : ''
+  }
   const [numerator, denominator] = exposureTime.split('/').filter(Boolean).map(item => Math.floor(Number(item)))
   return [numerator, denominator].join('/')
 }
 
 // 格式化拍摄时间
-export function formatDateTimeOriginal(dateTimeOriginal: string | undefined): string {
+export function formatDateTimeOriginal(dateTimeOriginal: string | Date | undefined): string {
   if (!dateTimeOriginal)
     return moment().format('YYYY.MM.DD HH:mm')
-  return moment(dateTimeOriginal).format('YYYY-MM-DD HH:mm')
+  return moment(dateTimeOriginal).format('YYYY.MM.DD HH:mm')
 }
 
 export function formatModel(model: string, brand: string): string {
@@ -87,58 +103,46 @@ export function formatModel(model: string, brand: string): string {
 }
 
 // 解析 EXIF 数据
-export function parseExifData(data: ExifData[]): Partial<ExifParamsForm> {
-  const exifValues = new Map(data.map(item => [item.tag, item.value]))
-  const exifValuesWithUnit = new Map(data.map(item => [item.tag, item.value_with_unit]))
-  const make: string = (exifValues.get('Make') || '').replace(/[",]/g, '')
-  const brand: string = formatBrand(make || 'unknow')
-  if (brand === 'unknow') {
-    return DefaultPictureExif
-  }
+export function parseExifData(data: Record<string, any> | null | undefined): Partial<ExifParamsForm> {
+  if (!data)
+    return {}
 
-  const exif = {
-    GPSLatitude: '',
-    GPSLatitudeRef: '',
-    GPSLongitude: '',
-    GPSLongitudeRef: '',
-    FocalLengthIn35mmFilm: '',
-    FocalLength: '',
-    FNumber: '',
-    ExposureTime: '',
-    PhotographicSensitivity: '',
-    Model: '',
-    Make: '',
-    DateTimeOriginal: '',
-  }
-  exif.Make = make
-  exif.Model = `${formatModel((exifValues.get('Model') || ''), brand)}`
-  exif.GPSLatitude = exifValues.get('GPSLatitude') || ''
-  exif.GPSLatitudeRef = exifValues.get('GPSLatitudeRef') || ''
-  exif.GPSLongitude = exifValues.get('GPSLongitude') || ''
-  exif.GPSLongitudeRef = exifValues.get('GPSLongitudeRef') || ''
-  exif.FocalLengthIn35mmFilm = exifValuesWithUnit.get('FocalLengthIn35mmFilm') || ''
-  exif.FocalLength = exifValuesWithUnit.get('FocalLength') || ''
-  exif.FNumber = exifValuesWithUnit.get('FNumber') || ''
-  exif.ExposureTime = exifValues.get('ExposureTime') || ''
-  exif.PhotographicSensitivity = exifValues.get('PhotographicSensitivity') || ''
-  exif.DateTimeOriginal = exifValues.get('DateTimeOriginal') || ''
+  const make = typeof data.Make === 'string' ? data.Make.replace(/[",]/g, '') : ''
+  const brand = formatBrand(make)
 
-  const gps = `${formatGPS(exif.GPSLatitude, exif.GPSLatitudeRef)} ${formatGPS(exif.GPSLongitude, exif.GPSLongitudeRef)}`
-  const device = [
-    `${(exif.FocalLengthIn35mmFilm || exif.FocalLength).replace(/\s+/g, '')}`,
-    exif.FNumber?.split('/')?.map((n, i) => (i ? (+n).toFixed(1) : n)).join('/'),
-    exif.ExposureTime ? `${formatExposureTime(exif.ExposureTime)}s` : '',
-    exif.PhotographicSensitivity ? `ISO${exif.PhotographicSensitivity}` : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
-  return {
-    model: exif.Model || 'PICSEAL',
-    date: `${formatDateTimeOriginal(exif.DateTimeOriginal)}`,
-    gps,
-    device,
-    brand,
-  }
+  const modelRaw = typeof data.Model === 'string' ? data.Model : ''
+  const model = modelRaw ? formatModel(modelRaw, brand || '') : ''
+
+  const gpsLatitude = formatGPS(data.GPSLatitude, data.GPSLatitudeRef)
+  const gpsLongitude = formatGPS(data.GPSLongitude, data.GPSLongitudeRef)
+  const gps = [gpsLatitude, gpsLongitude].filter(Boolean).join(' ').trim()
+
+  const focalLength = typeof data.FocalLengthIn35mmFilm === 'number'
+    ? `${Math.round(data.FocalLengthIn35mmFilm)}mm`
+    : typeof data.FocalLength === 'number'
+      ? `${Math.round(data.FocalLength)}mm`
+      : ''
+  const aperture = data.FNumber ? `f/${Number(data.FNumber).toFixed(1)}` : ''
+  const exposureTime = formatExposureTime(data.ExposureTime)
+  const exposure = exposureTime ? `${exposureTime}s` : ''
+  const isoSource = data.ISO ?? data.PhotographicSensitivity ?? data.ISOSpeedRatings
+  const isoValue = Array.isArray(isoSource) ? isoSource[0] : isoSource
+  const iso = isoValue ? `ISO${isoValue}` : ''
+  const device = [focalLength, aperture, exposure, iso].filter(Boolean).join(' ').trim()
+
+  const result: Partial<ExifParamsForm> = {}
+  if (model)
+    result.model = model
+  if (data.DateTimeOriginal || data.CreateDate)
+    result.date = formatDateTimeOriginal(data.DateTimeOriginal || data.CreateDate)
+  if (gps)
+    result.gps = gps
+  if (device)
+    result.device = device
+  if (brand)
+    result.brand = brand
+
+  return result
 }
 
 // 在组件初始化时随机选择一张照片

@@ -1,14 +1,3 @@
-declare module '*.wasm' {
-  const content: any
-  export default content
-}
-
-interface ExifData {
-  tag: string
-  value: string
-  value_with_unit: string
-}
-
 export interface ExifParamsForm {
   model: string
   date: string
@@ -20,4 +9,12 @@ export interface ExifParamsForm {
   fontSize: string
   fontWeight: string
   fontFamily: string
+}
+
+export interface VisibleParams {
+  model: boolean
+  date: boolean
+  device: boolean
+  gps: boolean
+  brand: boolean
 }
