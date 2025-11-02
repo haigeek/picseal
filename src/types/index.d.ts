@@ -4,7 +4,6 @@ export interface ExifParamsForm {
   gps: string
   device: string
   brand: string
-  brand_url: string
   scale: number
   fontSize: string
   fontWeight: string

@@ -282,11 +282,6 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
 
   useEffect(() => () => revokeObjectUrl(), [revokeObjectUrl])
 
-  useEffect(() => {
-    const appliedScale = computeEffectiveScale(formValue.scale, imageSize.width, imageSize.height, isMobile)
-    document.documentElement.style.setProperty('--banner-scale', appliedScale.toString())
-  }, [formValue.scale, imageSize.height, imageSize.width, isMobile])
-
   const loadBrandImage = useCallback(async (url: string | undefined): Promise<HTMLImageElement | null> => {
     if (!url)
       return null
@@ -476,7 +471,8 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     }
 
     if (visibleParams.brand) {
-      const brandImage = await loadBrandImage(formValue.brand_url)
+      const brandUrl = formValue.brand ? getBrandUrl(formValue.brand) : undefined
+      const brandImage = await loadBrandImage(brandUrl)
       if (runId !== drawTaskRef.current)
         return
       const brandSlot = Math.max(0, brandReserve - brandInnerGap)
@@ -508,7 +504,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
             effectiveWidth = brandHeight * clampedAspect
           }
 
-          const toneKey = formValue.brand_url || ''
+          const toneKey = brandUrl || ''
           const brandX = brandRight - effectiveWidth
           const adjustedBrandY = brandY + (brandHeight - effectiveHeight) / 2
 
@@ -554,7 +550,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
         ctx.stroke()
       }
     }
-  }, [canvasRef, formValue.brand_url, formValue.date, formValue.device, formValue.fontFamily, formValue.fontSize, formValue.fontWeight, formValue.gps, formValue.model, formValue.scale, imageRef, isMobile, loadBrandImage, visibleParams.brand, visibleParams.date, visibleParams.device, visibleParams.gps, visibleParams.model, watermarkBg, watermarkTheme])
+  }, [canvasRef, formValue.brand, formValue.date, formValue.device, formValue.fontFamily, formValue.fontSize, formValue.fontWeight, formValue.gps, formValue.model, formValue.scale, imageRef, isMobile, loadBrandImage, visibleParams.brand, visibleParams.date, visibleParams.device, visibleParams.gps, visibleParams.model, watermarkBg, watermarkTheme])
 
   useEffect(() => {
     if (!imageRef.current)
@@ -576,7 +572,6 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
           ...initialFormValue,
           ...parsedExif,
           brand,
-          brand_url: getBrandUrl(brand),
         }
         formRef.current?.setFieldsValue(updatedFormValue)
         setFormValue(updatedFormValue)
@@ -599,7 +594,6 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
         ...formValue,
         ...parsedExif,
         brand,
-        brand_url: getBrandUrl(brand),
       }
       formRef.current?.setFieldsValue(updatedFormValue)
       setFormValue(updatedFormValue)
@@ -663,50 +657,25 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     setFormValue(prev => ({
       ...prev,
       ...values,
-      brand_url: getBrandUrl(values.brand || prev.brand),
     }))
   }, [])
 
   const handleFontSizeChange = useCallback((fontSize: 'small' | 'normal' | 'large') => {
-    const sizeMap: Record<typeof fontSize, string> = {
-      small: 'var(--font-size-small)',
-      normal: 'var(--font-size-normal)',
-      large: 'var(--font-size-large)',
-    }
-    document.documentElement.style.setProperty('--current-font-size', sizeMap[fontSize])
     setFormValue(prev => ({ ...prev, fontSize }))
   }, [])
 
   const handleFontWeightChange = useCallback((fontWeight: 'normal' | 'bold' | 'black') => {
-    const weightMap: Record<typeof fontWeight, string> = {
-      normal: 'var(--font-weight-normal)',
-      bold: 'var(--font-weight-bold)',
-      black: 'var(--font-weight-black)',
-    }
-    document.documentElement.style.setProperty('--current-font-weight', weightMap[fontWeight])
     setFormValue(prev => ({ ...prev, fontWeight }))
   }, [])
 
   const handleFontFamilyChange = useCallback((fontFamily: 'default' | 'caveat' | 'misans' | 'helvetica' | 'futura' | 'avenir' | 'didot') => {
-    const familyMap: Record<typeof fontFamily, string> = {
-      default: 'var(--font-family-default)',
-      caveat: 'var(--font-family-caveat)',
-      misans: 'var(--font-family-misans)',
-      helvetica: 'var(--font-family-helvetica)',
-      futura: 'var(--font-family-futura)',
-      avenir: 'var(--font-family-avenir)',
-      didot: 'var(--font-family-didot)',
-    }
-    document.documentElement.style.setProperty('--current-font-family', familyMap[fontFamily])
     setFormValue(prev => ({ ...prev, fontFamily }))
   }, [])
 
   const handleScaleChange = useCallback((scale: number) => {
     const clamped = clampBannerScale(scale)
-    const appliedScale = computeEffectiveScale(clamped, imageSize.width, imageSize.height, isMobile)
-    document.documentElement.style.setProperty('--banner-scale', appliedScale.toString())
     setFormValue(prev => ({ ...prev, scale: clamped }))
-  }, [imageSize.height, imageSize.width, isMobile])
+  }, [])
 
   const handleExhibitionClick = useCallback(async (brand: string) => {
     const brandImageUrl = `./exhibition/${brand.toLowerCase()}.jpg`
@@ -721,7 +690,6 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
         ...formValue,
         ...parsedExif,
         brand: parsedBrand,
-        brand_url: getBrandUrl(parsedBrand),
       }
       formRef.current?.setFieldsValue(updatedFormValue)
       setFormValue(updatedFormValue)
