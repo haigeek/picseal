@@ -131,7 +131,7 @@ function App() {
                   onClick={() => setIsEditorOpen(true)}
                   className="mobile-action-item"
                 >
-                  打开设置
+                  更多设置
                 </Button>
                 <Button
                   type="primary"

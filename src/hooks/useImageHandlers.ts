@@ -26,6 +26,8 @@ interface TextSpec {
   kind: TextKind
 }
 
+type RenderMode = 'preview' | 'export'
+
 const BRAND_FONT_RATIO = 2.2
 
 const FONT_SIZE_SCALE: Record<string, number> = {
@@ -77,6 +79,10 @@ const MOBILE_TOKENS = {
   titleSize: 20,
   textSize: 16,
 }
+
+const MAX_PREVIEW_DPR = 2
+const MAX_PREVIEW_EDGE = 1920
+const MAX_PREVIEW_AREA = 2200 * 2200
 
 function clampBannerScale(scale: number | undefined): number {
   if (typeof scale !== 'number')
@@ -320,22 +326,20 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     })
   }, [])
 
-  const drawPreview = useCallback(async () => {
-    const canvas = canvasRef.current
+  const renderComposite = useCallback(async (targetCanvas: HTMLCanvasElement, mode: RenderMode = 'preview'): Promise<boolean> => {
     const image = imageRef.current
-    if (!canvas || !image)
-      return
-    const ctx = canvas.getContext('2d')
+    if (!targetCanvas || !image)
+      return false
+    const ctx = targetCanvas.getContext('2d')
     if (!ctx)
-      return
+      return false
 
-    const runId = ++drawTaskRef.current
+    const runId = mode === 'preview' ? ++drawTaskRef.current : drawTaskRef.current
 
-    const dpr = window.devicePixelRatio || 1
     const imageWidth = image.naturalWidth || image.width
     const imageHeight = image.naturalHeight || image.height
     if (!imageWidth || !imageHeight)
-      return
+      return false
 
     const tokens = isMobile ? MOBILE_TOKENS : DESKTOP_TOKENS
     const effectiveScale = computeEffectiveScale(formValue.scale, imageWidth, imageHeight, isMobile)
@@ -419,27 +423,43 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     const bannerHeight = contentHeight + padding * 2
     const totalHeight = imageHeight + bannerHeight
 
-    // Set canvas internal resolution based on original image dimensions
-    canvas.width = Math.round(bannerWidth * dpr)
-    canvas.height = Math.round(totalHeight * dpr)
+    const devicePixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+    let renderScale = mode === 'preview' ? Math.min(devicePixelRatio, MAX_PREVIEW_DPR) : 1
 
-    // Let CSS control display size - don't set style directly
+    if (mode === 'preview') {
+      if (bannerWidth > 0 && MAX_PREVIEW_EDGE > 0)
+        renderScale = Math.min(renderScale, MAX_PREVIEW_EDGE / bannerWidth)
+      if (totalHeight > 0 && MAX_PREVIEW_EDGE > 0)
+        renderScale = Math.min(renderScale, MAX_PREVIEW_EDGE / totalHeight)
+      const scaledArea = bannerWidth * totalHeight * renderScale * renderScale
+      if (MAX_PREVIEW_AREA > 0 && scaledArea > MAX_PREVIEW_AREA)
+        renderScale *= Math.sqrt(MAX_PREVIEW_AREA / scaledArea)
+    }
 
-    if (typeof ctx.resetTransform === 'function') {
+    if (!Number.isFinite(renderScale) || renderScale <= 0)
+      renderScale = 1
+
+    const pixelWidth = Math.max(1, Math.round(bannerWidth * renderScale))
+    const pixelHeight = Math.max(1, Math.round(totalHeight * renderScale))
+    targetCanvas.width = pixelWidth
+    targetCanvas.height = pixelHeight
+
+    if (typeof ctx.resetTransform === 'function')
       ctx.resetTransform()
-    }
-    else {
+    else
       ctx.setTransform(1, 0, 0, 1, 0, 0)
-    }
-    ctx.scale(dpr, dpr)
-    ctx.clearRect(0, 0, bannerWidth, totalHeight)
 
-    // Draw image maintaining original aspect ratio
+    ctx.clearRect(0, 0, pixelWidth, pixelHeight)
+    ctx.scale(renderScale, renderScale)
+    ctx.imageSmoothingEnabled = true
+    // keep smoothing quality high to reduce aliasing in scaled preview
+    if ('imageSmoothingQuality' in ctx)
+      ctx.imageSmoothingQuality = 'high'
+
     ctx.drawImage(image, 0, 0, imageWidth, imageHeight)
 
-    if (watermarkTheme === 'glass') {
+    if (watermarkTheme === 'glass')
       drawGlassBackground(ctx, 0, imageHeight, bannerWidth, bannerHeight, watermarkBg)
-    }
     else {
       ctx.fillStyle = watermarkBg === 'black' ? '#000000' : '#ffffff'
       ctx.fillRect(0, imageHeight, bannerWidth, bannerHeight)
@@ -473,8 +493,8 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     if (visibleParams.brand) {
       const brandUrl = formValue.brand ? getBrandUrl(formValue.brand) : undefined
       const brandImage = await loadBrandImage(brandUrl)
-      if (runId !== drawTaskRef.current)
-        return
+      if (mode === 'preview' && runId !== drawTaskRef.current)
+        return true
       const brandSlot = Math.max(0, brandReserve - brandInnerGap)
       const brandRight = leftBlockX + leftBlockWidth - brandInnerGap
       const brandY = imageHeight + padding + (contentHeight - brandHeight) / 2
@@ -550,7 +570,16 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
         ctx.stroke()
       }
     }
-  }, [canvasRef, formValue.brand, formValue.date, formValue.device, formValue.fontFamily, formValue.fontSize, formValue.fontWeight, formValue.gps, formValue.model, formValue.scale, imageRef, isMobile, loadBrandImage, visibleParams.brand, visibleParams.date, visibleParams.device, visibleParams.gps, visibleParams.model, watermarkBg, watermarkTheme])
+
+    return true
+  }, [formValue.brand, formValue.date, formValue.device, formValue.fontFamily, formValue.fontSize, formValue.fontWeight, formValue.gps, formValue.model, formValue.scale, imageRef, isMobile, loadBrandImage, visibleParams.brand, visibleParams.date, visibleParams.device, visibleParams.gps, visibleParams.model, watermarkBg, watermarkTheme])
+
+  const drawPreview = useCallback(async () => {
+    const canvas = canvasRef.current
+    if (!canvas)
+      return
+    await renderComposite(canvas, 'preview')
+  }, [canvasRef, renderComposite])
 
   useEffect(() => {
     if (!imageRef.current)
@@ -615,9 +644,10 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
   }, [formRef, formValue, loadCanvasImage, revokeObjectUrl])
 
   const handleDownload = useCallback(async (exifEnable: boolean): Promise<void> => {
-    const canvas = canvasRef.current
-    if (!canvas) {
-      message.error('找不到画布')
+    const exportCanvas = document.createElement('canvas')
+    const rendered = await renderComposite(exportCanvas, 'export')
+    if (!rendered) {
+      message.error('无法生成图片数据')
       return
     }
 
@@ -626,7 +656,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
 
     try {
       const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((result) => {
+        exportCanvas.toBlob((result) => {
           if (result)
             resolve(result)
           else
@@ -651,7 +681,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
       console.error('Download Error:', error)
       message.error('导出失败，请重试')
     }
-  }, [canvasRef, exifBlob, uploadImgType])
+  }, [exifBlob, renderComposite, uploadImgType])
 
   const handleFormChange = useCallback((_: any, values: ExifParamsForm) => {
     setFormValue(prev => ({
