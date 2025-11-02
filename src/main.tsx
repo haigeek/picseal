@@ -11,7 +11,7 @@ if (!root) {
 
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
-    <GithubCorner />
+    {/* <GithubCorner /> */}
     <App />
   </React.StrictMode>,
 )
