@@ -1,641 +1,239 @@
-/* 导入 Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Caveat&family=Noto+Sans+Mono&family=Noto+Serif&display=swap');
-
-/* 导入 MiSans 字体 */
+/* 字体保留，方便用户选择 */
+@import url('https://fonts.googleapis.com/css2?family=Caveat&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Medium.min.css');
 @import url('https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Bold.min.css');
 
-:root {
-    --base-padding: 20px;
-    --form-control-width: 264px;
-    --preview-width: 720px;
-}
-
-/* 移动端变量 */
-@media (max-width: 768px) {
-    :root {
-        --base-padding: 16px;
-        --form-control-width: 100%;
-        --mobile-safe-area-bottom: env(safe-area-inset-bottom, 0);
-    }
-}
-
 html,
 body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-    margin: 0;
+  margin: 0;
+  width: 100%;
 }
 
 #app {
-    width: 100%;
+  min-height: 100vh;
 }
 
-.app-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 24px 16px 48px;
+.app-root {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.workspace {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 32px;
+.app-title {
+  margin: 0;
 }
 
-.workspace-headings {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 360px;
-    gap: 32px;
-    margin-bottom: 16px;
-    align-items: center;
+.app-layout {
+  width: 100%;
 }
 
-.workspace-preview {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+.preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.workspace-editor {
-    flex: 0 0 360px;
-    min-width: 300px;
-}
-
-/* 移动端布局 */
-@media (max-width: 768px) {
-    .app-container {
-        padding: 0;
-        max-width: 100%;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .workspace {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        margin: 0;
-    }
-
-    .workspace-headings {
-        display: none;
-    }
-
-    .workspace-preview {
-        flex: 1;
-        gap: 0;
-        padding: 0;
-        margin: 0;
-        box-sizing: border-box;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        align-items: stretch;
-    }
-
-    .mobile-header {
-        padding: 12px 0;
-        background: white;
-        border-bottom: 1px solid #f0f0f0;
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-        text-align: center;
-    }
-
-    .mobile-header .mobile-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #262626;
-        margin: 0;
-    }
-
-    .mobile-controls {
-        padding: 12px var(--base-padding);
-        padding-bottom: calc(12px + var(--mobile-safe-area-bottom));
-        background: white;
-        border-top: 1px solid #f0f0f0;
-        position: sticky;
-        bottom: 0;
-        z-index: 5;
-        box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    .mobile-controls-section {
-        margin-bottom: 12px;
-    }
-
-    .mobile-controls-section:last-child {
-        margin-bottom: 0;
-    }
-
-    .mobile-control-item {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 6px;
-    }
-
-    .mobile-control-label {
-        font-size: 14px;
-        color: #666;
-        font-weight: 500;
-        min-width: 50px;
-        text-align: right;
-    }
-
-    .mobile-controls .ant-radio-button-wrapper {
-        min-width: 50px !important;
-        padding: 2px 8px !important;
-        font-size: 12px !important;
-        height: 28px !important;
-        line-height: 24px !important;
-    }
-
-    .mobile-export-btn {
-        width: 100%;
-        height: 44px !important;
-        font-size: 16px !important;
-        font-weight: 600;
-        margin-top: 8px;
-        border-radius: 22px;
-    }
-
-    /* 移动端专用小开关样式 */
-    .mobile-controls .ant-switch {
-        min-width: 40px !important;
-        min-height: 24px !important;
-        line-height: 24px !important;
-    }
-
-    .mobile-controls .ant-switch-handle {
-        width: 16px !important;
-        height: 16px !important;
-        top: 4px !important;
-        left: 2px !important;
-    }
-
-    .mobile-controls .ant-switch-checked .ant-switch-handle {
-        left: calc(100% - 18px) !important;
-    }
-
-    .mobile-controls .ant-switch-inner {
-        height: 20px !important;
-        line-height: 20px !important;
-        font-size: 10px !important;
-        padding: 0 18px 0 20px !important;
-    }
-
-    .mobile-controls .ant-switch-checked .ant-switch-inner {
-        padding: 0 20px 0 18px !important;
-    }
-
-    /* 移动端滑块样式 */
-    .mobile-scale-slider {
-        margin: 0 !important;
-    }
-
-    .mobile-scale-slider .ant-slider-rail {
-        height: 4px !important;
-    }
-
-    .mobile-scale-slider .ant-slider-track {
-        height: 4px !important;
-    }
-
-    .mobile-scale-slider .ant-slider-handle {
-        width: 16px !important;
-        height: 16px !important;
-        margin-top: -2px !important;
-        top: 50% !important;
-        transform: translateY(-50%) translateY(5px) !important;
-    }
-
-    .workspace-editor {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 50vh;
-        background: #fff;
-        border-radius: 20px 20px 0 0;
-        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-        z-index: 999;
-        transform: translateY(calc(100% - 80px));
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        overflow: hidden;
-    }
-
-    .workspace-editor.mobile-open {
-        transform: translateY(0);
-    }
-
-    .workspace-editor::before {
-        content: '';
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 40px;
-        height: 4px;
-        background: #ddd;
-        border-radius: 2px;
-    }
-
-    .theme-panel {
-        position: sticky;
-        top: 0;
-        background: white;
-        z-index: 10;
-        padding: 12px var(--base-padding);
-        border-bottom: 1px solid #f0f0f0;
-        margin: 0;
-    }
-
-    .theme-panel .ant-space {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .theme-panel .ant-space-item {
-        flex: none;
-    }
-
-    .preview-board {
-        flex: 0.6;
-        overflow: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 0;
-        width: 100%;
-        max-width: var(--preview-width);
-        margin: 0;
-        position: relative;
-        box-sizing: border-box;
-        align-self: center;
-    }
-}
-
-
-.github-corner {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 10;
-}
-
-/* 移动端隐藏 GitHub Corner */
-@media (max-width: 768px) {
-    .github-corner {
-        display: none;
-    }
-}
-
-.preview-board {
-    width: 100%;
-    max-width: var(--preview-width);
-    margin: 0 auto;
-    background: transparent;
-    padding: 8px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
+.preview-surface {
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 12px;
+  box-sizing: border-box;
+  min-height: 120px;
 }
 
 .preview-canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    width: auto;
-    margin: 0 auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
 }
 
-.props-actions {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+.mobile-actions {
+  padding: 16px;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  background: #fff;
 }
 
-.theme-panel {
-    margin: 0 0 16px;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    box-sizing: border-box;
+.mobile-actions .ant-btn {
+  height: 44px;
 }
 
-.theme-panel .switch-title {
-    margin-right: 8px;
+.mobile-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
 }
 
-.sample-brand-control {
-    margin: 0 auto;
+.mobile-action-item,
+.mobile-action-buttons .ant-upload {
+  width: 100%;
+  display: block;
 }
 
-.props-theme-controls {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.mobile-action-buttons .ant-btn {
+  width: 100%;
+  height: 44px;
 }
 
-.props-theme-controls .switch-title {
-    margin-right: 8px;
+.export-button-full-width {
+  grid-column: span 2;
 }
 
-.theme-control-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+.mobile-action-filler {
+  display: block;
+  visibility: hidden;
+  height: 0;
 }
 
-.theme-control-row--full {
-    width: 100%;
+.editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.desktop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.action-button {
+  width: 140px;
 }
 
 .sample-brand-select {
-    min-width: 180px;
+  min-width: 160px;
 }
 
-.scale-control {
-    min-width: 220px;
-    flex: 1 1 220px;
+.sample-brand-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.scale-slider {
-    min-width: 160px;
-    flex: 1;
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 24px;
+  box-sizing: border-box;
 }
 
-.theme-panel .ant-radio-button-wrapper {
-    font-size: 12px;
-    padding: 2px 14px;
+.desktop-theme-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.props {
-    position: sticky;
-    top: 24px;
-}
-
-.props-actions-panel {
-    margin-bottom: 16px;
-}
-
-.props-actions-panel .ant-upload {
-    margin-right: 8px;
-}
-
-.props-actions-panel .sample-brand-control {
-    margin: 0;
-}
-
-.props-actions-panel .primary-action-group {
-    display: flex;
-}
-
-.props-actions-panel .action-button {
-    width: 140px;
-}
-
-
-.props-option {
-    background-color: #ffffff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    border-radius: 12px;
-    padding: 24px;
-    transition: transform 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.props-option:hover {
-    transform: translateY(-2px);
-}
-
-
-.props-option .ant-input,
-.props-option .ant-input-affix-wrapper,
-.props-option .ant-input-number,
-.props-option .ant-select {
-    width: var(--form-control-width);
-    max-width: 100%;
-}
-
-.brand-field .ant-select {
-    width: var(--form-control-width);
-}
-
-
-.props-option .ant-select-selector {
-    width: 100% !important;
-    min-height: 36px;
-    height: 36px;
-    padding: 0 12px;
-    display: flex;
-    align-items: center;
-}
-
-.props-option .ant-select-selection-item,
-.props-option .ant-select-selection-placeholder {
-    display: inline-flex;
-    align-items: center;
-}
-
-.props-option .ant-slider {
-    width: 100%;
-}
-
-.props-option .ant-radio-button-wrapper {
-    font-size: 12px;
-    padding: 2px 10px;
+.desktop-theme-controls .ant-radio-group {
+  flex-wrap: wrap;
 }
 
 .label-with-switch {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.label-with-switch span {
-    font-size: 14px;
-    color: #666;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-weight: 500;
-}
-
-.label-with-switch .ant-switch {
-    transform: scale(0.88);
-    margin-left: auto;
-}
-
-/* 移动端触摸优化 - 进一步简化 */
-@media (max-width: 768px) {
-    .ant-radio-button-wrapper {
-        min-height: 32px !important;
-        min-width: 60px !important;
-        padding: 4px 12px !important;
-        font-size: 12px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    .theme-panel .theme-control-row {
-        flex-wrap: wrap !important;
-        gap: 8px !important;
-        align-items: center !important;
-    }
-
-    .theme-panel .theme-control-row .ant-radio-button-wrapper {
-        min-width: 70px !important;
-        padding: 6px 12px !important;
-        font-size: 13px !important;
-    }
-
-    .theme-panel .ant-btn {
-        min-height: 44px;
-        padding: 8px 16px;
-        font-size: 16px;
-        border-radius: 22px;
-        min-width: 100px;
-    }
-
-    .ant-btn {
-        min-height: 44px;
-        padding: 8px 16px;
-        font-size: 16px;
-        border-radius: 22px;
-    }
-
-    .ant-input,
-    .ant-input-affix-wrapper,
-    .ant-select-selector {
-        min-height: 44px !important;
-        font-size: 16px !important;
-        padding: 8px 12px !important;
-    }
-
-    .ant-slider {
-        margin: 16px 0;
-    }
-
-    .ant-slider-rail {
-        height: 6px;
-    }
-
-    .ant-slider-track {
-        height: 6px;
-    }
-
-    .ant-slider-handle {
-        width: 24px;
-        height: 24px;
-        margin-top: -9px;
-    }
-
-    .props {
-        position: relative;
-        top: 0;
-        height: 100%;
-        overflow-y: auto;
-        padding-top: 20px;
-    }
-
-    .props-option {
-        background: transparent;
-        box-shadow: none;
-        border-radius: 0;
-        padding: 0 var(--base-padding);
-        padding-bottom: calc(var(--mobile-safe-area-bottom) + 120px);
-    }
-
-    .props-actions {
-        position: sticky;
-        bottom: 0;
-        background: white;
-        padding: 16px var(--base-padding);
-        border-top: 1px solid #f0f0f0;
-        margin: 0 calc(-1 * var(--base-padding));
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        z-index: 15;
-    }
-
-    
-    .props-actions .ant-btn {
-        width: 100%;
-        height: 50px;
-        font-size: 18px;
-        font-weight: 600;
-    }
-
-    .mobile-handle-bar {
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 40px;
-        height: 4px;
-        background: #ddd;
-        border-radius: 2px;
-        z-index: 10;
-    }
-
-    .mobile-title {
-        text-align: center;
-        padding: 20px var(--base-padding) 16px;
-        font-size: 18px;
-        font-weight: 600;
-        color: #262626;
-        border-bottom: 1px solid #f0f0f0;
-        margin-bottom: 0;
-    }
+.label-with-switch span,
+.switch-title {
+  font-size: 14px;
+  color: #666;
 }
 
 .brand-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brand-option-icon {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
 }
 
-
-
-
-
-
-.switch-title {
-    color: #666;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
+.form-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.props-option .ant-form-item-label > label {
-    font-size: 14px;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-weight: 500;
-    color: #666;
+.mobile-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 90;
+}
+
+.editor-section--mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+
+.editor-section--mobile-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.editor-section--mobile .form-card {
+  border-radius: 16px 16px 0 0;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0) + 24px);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.mobile-editor-header {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  padding-bottom: 12px;
+  z-index: 1;
+}
+
+.mobile-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #d9d9d9;
+  margin: 8px auto 12px;
+}
+
+.mobile-editor-bar {
+  padding: 0 4px;
+}
+
+@media (max-width: 768px) {
+  .app-root {
+    padding: 16px 12px 32px;
+    gap: 16px;
+  }
+
+  .mobile-actions {
+    gap: 12px;
+  }
+
+  .editor-section--mobile .form-card {
+    border: 1px solid #f0f0f0;
+  }
 }
