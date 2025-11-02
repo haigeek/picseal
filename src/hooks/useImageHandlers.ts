@@ -135,37 +135,30 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
       return
     }
 
-    // 智能计算导出尺寸，控制文件大小
-    const naturalWidth = imgElement.naturalWidth
-    const naturalHeight = imgElement.naturalHeight
-    const displayedWidth = imgElement.clientWidth
+    const previewRect = previewBoard.getBoundingClientRect()
+    const previewWidth = previewRect.width || previewBoard.clientWidth
+    const previewHeight = previewRect.height || previewBoard.clientHeight
+    const naturalWidth = imgElement.naturalWidth || previewWidth
 
-    // 计算基础缩放比例
-    const baseScaleRatio = naturalWidth / displayedWidth
-
-    // 根据图片尺寸智能调整缩放策略
-    let finalScale: number
-    if (naturalWidth > 4000 || naturalHeight > 4000) {
-      // 超高分辨率图片，使用1.5倍缩放
-      finalScale = Math.min(baseScaleRatio, 1.5)
-    } else if (naturalWidth > 2000 || naturalHeight > 2000) {
-      // 高分辨率图片，使用2倍缩放
-      finalScale = Math.min(baseScaleRatio, 2)
-    } else {
-      // 普通分辨率图片，直接使用原始比例
-      finalScale = Math.min(baseScaleRatio, 3)
+    if (!previewWidth || !previewHeight) {
+      message.error('预览尺寸无效，请稍后再试')
+      return
     }
 
-    // 确保最小缩放比例，避免质量太差
-    finalScale = Math.max(finalScale, 1)
+    // 根据原图宽度和当前预览宽度计算缩放比例，保证画质
+    const baseScaleRatio = naturalWidth > 0 && previewWidth > 0
+      ? naturalWidth / previewWidth
+      : 1
+    const finalScale = baseScaleRatio > 0 ? baseScaleRatio : 1
 
     try {
       let dataUrl: string
       if (uploadImgType === 'image/png') {
         dataUrl = await toPng(previewBoard as HTMLElement, {
           quality: 1.0,
-          width: previewBoard.clientWidth * finalScale,
-          height: previewBoard.clientHeight * finalScale,
+          pixelRatio: 1,
+          width: previewWidth * finalScale,
+          height: previewHeight * finalScale,
           style: {
             transform: `scale(${finalScale})`,
             transformOrigin: 'top left'
@@ -173,9 +166,10 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
         })
       } else {
         dataUrl = await toJpeg(previewBoard as HTMLElement, {
-          quality: 1.0,
-          width: previewBoard.clientWidth * finalScale,
-          height: previewBoard.clientHeight * finalScale,
+          quality: 0.96,
+          pixelRatio: 1,
+          width: previewWidth * finalScale,
+          height: previewHeight * finalScale,
           style: {
             transform: `scale(${finalScale})`,
             transformOrigin: 'top left'
