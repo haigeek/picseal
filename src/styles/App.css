@@ -32,6 +32,19 @@
     --preview-width: 720px;
 }
 
+/* 移动端变量 */
+@media (max-width: 768px) {
+    :root {
+        --base-padding: 16px;
+        --base-title-size: 10px; /* 继续缩小，确保1.2倍缩放时不超出视图 */
+        --base-text-size: 6px; /* 继续缩小，确保1.2倍缩放时不超出视图 */
+        --base-height: 22px; /* 继续缩小，确保1.2倍缩放时不超出视图 */
+        --form-control-width: 100%;
+        --mobile-editor-height: 70vh;
+        --mobile-safe-area-bottom: env(safe-area-inset-bottom, 0);
+    }
+}
+
 html,
 body {
     width: 100%;
@@ -79,6 +92,247 @@ body {
     min-width: 300px;
 }
 
+/* 移动端布局 */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 0;
+        max-width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .workspace {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+    }
+
+    .workspace-headings {
+        display: none;
+    }
+
+    .workspace-preview {
+        flex: 1;
+        gap: 0;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .mobile-header {
+        padding: 12px 0;
+        background: white;
+        border-bottom: 1px solid #f0f0f0;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+
+    .mobile-header .mobile-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #262626;
+        margin: 0;
+    }
+
+    .mobile-controls {
+        padding: 12px var(--base-padding);
+        padding-bottom: calc(12px + var(--mobile-safe-area-bottom));
+        background: white;
+        border-top: 1px solid #f0f0f0;
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .mobile-controls-section {
+        margin-bottom: 12px;
+    }
+
+    .mobile-controls-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .mobile-controls-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #262626;
+        margin-bottom: 8px;
+        text-align: center;
+        display: block;
+    }
+
+    .mobile-control-item {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 6px;
+    }
+
+    .mobile-control-label {
+        font-size: 14px;
+        color: #666;
+        font-weight: 500;
+        min-width: 50px;
+        text-align: right;
+    }
+
+    .mobile-controls .ant-radio-button-wrapper {
+        min-width: 50px !important;
+        padding: 2px 8px !important;
+        font-size: 12px !important;
+        height: 28px !important;
+        line-height: 24px !important;
+    }
+
+    .mobile-export-btn {
+        width: 100%;
+        height: 44px !important;
+        font-size: 16px !important;
+        font-weight: 600;
+        margin-top: 8px;
+        border-radius: 22px;
+    }
+
+    /* 移动端专用小开关样式 */
+    .mobile-controls .ant-switch {
+        min-width: 40px !important;
+        min-height: 24px !important;
+        line-height: 24px !important;
+    }
+
+    .mobile-controls .ant-switch-handle {
+        width: 16px !important;
+        height: 16px !important;
+        top: 4px !important;
+        left: 2px !important;
+    }
+
+    .mobile-controls .ant-switch-checked .ant-switch-handle {
+        left: calc(100% - 18px) !important;
+    }
+
+    .mobile-controls .ant-switch-inner {
+        height: 20px !important;
+        line-height: 20px !important;
+        font-size: 10px !important;
+        padding: 0 18px 0 20px !important;
+    }
+
+    .mobile-controls .ant-switch-checked .ant-switch-inner {
+        padding: 0 20px 0 18px !important;
+    }
+
+    /* 移动端滑块样式 */
+    .mobile-scale-slider {
+        margin: 0 !important;
+    }
+
+    .mobile-scale-slider .ant-slider-rail {
+        height: 4px !important;
+    }
+
+    .mobile-scale-slider .ant-slider-track {
+        height: 4px !important;
+    }
+
+    .mobile-scale-slider .ant-slider-handle {
+        width: 16px !important;
+        height: 16px !important;
+        margin-top: -2px !important;
+        top: 50% !important;
+        transform: translateY(-50%) translateY(5px) !important;
+    }
+
+    .workspace-editor {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 50vh;
+        background: #fff;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+        z-index: 999;
+        transform: translateY(calc(100% - 80px));
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
+
+    .workspace-editor.mobile-open {
+        transform: translateY(0);
+    }
+
+    .workspace-editor::before {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        background: #ddd;
+        border-radius: 2px;
+    }
+
+    .theme-panel {
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 10;
+        padding: 12px var(--base-padding);
+        border-bottom: 1px solid #f0f0f0;
+        margin: 0;
+    }
+
+    .theme-panel .ant-space {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .theme-panel .ant-space-item {
+        flex: none;
+    }
+
+    .preview-box {
+        flex: 0.6;
+        overflow: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 0;
+    }
+
+    .preview-board {
+        width: 100%;
+        max-width: var(--preview-width);
+        margin: 0;
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    .preview-picture {
+        max-width: 100%;
+        max-height: calc(50vh - 100px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+    }
+}
+
 
 .github-corner {
     position: fixed;
@@ -87,10 +341,19 @@ body {
     z-index: 10;
 }
 
+/* 移动端隐藏 GitHub Corner */
+@media (max-width: 768px) {
+    .github-corner {
+        display: none;
+    }
+}
+
 .preview-box {
     background: transparent;
     box-sizing: border-box;
+    padding: 8px;
 }
+
 
 .preview-board {
     width: 100%;
@@ -102,6 +365,15 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+/* 移动端预览面板特殊处理 */
+@media (max-width: 768px) {
+    .preview-board {
+        margin: 0;
+        align-self: center;
+    }
+}
+
 
 .props-actions {
     display: flex;
@@ -206,6 +478,13 @@ body {
     box-sizing: border-box;
 }
 
+/* 移动端紧凑布局 */
+@media (max-width: 768px) {
+    .preview-info {
+        padding: calc(var(--base-padding) * 0.4 * var(--banner-scale)) !important;
+    }
+}
+
 .preview--dark .preview-info {
     color: #f5f5f5;
 }
@@ -232,6 +511,14 @@ body {
     min-height: calc(var(--base-height) * var(--banner-scale) * 1.1);
     min-width: 0;
     box-sizing: border-box;
+}
+
+/* 移动端紧凑布局 */
+@media (max-width: 768px) {
+    .preview-info-left {
+        gap: 2px !important;
+        padding-right: calc(var(--base-height) * var(--banner-scale) * 2.0) !important;
+    }
 }
 
 .preview-info-left--brand-only {
@@ -267,6 +554,15 @@ body {
     margin-left: 16px;
 }
 
+/* 移动端紧凑布局 */
+@media (max-width: 768px) {
+    .preview-info-split {
+        margin-right: 8px !important;
+        margin-left: 8px !important;
+        border-left-width: 1px !important; /* 修复移动端分隔线变粗问题 */
+    }
+}
+
 .preview--dark .preview-info-split {
     border-left-color: rgba(255, 255, 255, 0.25);
 }
@@ -280,6 +576,13 @@ body {
     gap: 6px;
     min-width: 0;
     box-sizing: border-box;
+}
+
+/* 移动端紧凑布局 */
+@media (max-width: 768px) {
+    .preview-info-right {
+        gap: 2px !important;
+    }
 }
 
 .preview-info-model,
@@ -462,6 +765,131 @@ body {
 .label-with-switch .ant-switch {
     transform: scale(0.88);
     margin-left: auto;
+}
+
+/* 移动端触摸优化 - 进一步简化 */
+@media (max-width: 768px) {
+    .ant-radio-button-wrapper {
+        min-height: 32px !important;
+        min-width: 60px !important;
+        padding: 4px 12px !important;
+        font-size: 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .theme-panel .theme-control-row {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: center !important;
+    }
+
+    .theme-panel .theme-control-row .ant-radio-button-wrapper {
+        min-width: 70px !important;
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+    }
+
+    .theme-panel .ant-btn {
+        min-height: 44px;
+        padding: 8px 16px;
+        font-size: 16px;
+        border-radius: 22px;
+        min-width: 100px;
+    }
+
+    .ant-btn {
+        min-height: 44px;
+        padding: 8px 16px;
+        font-size: 16px;
+        border-radius: 22px;
+    }
+
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-select-selector {
+        min-height: 44px !important;
+        font-size: 16px !important;
+        padding: 8px 12px !important;
+    }
+
+    .ant-slider {
+        margin: 16px 0;
+    }
+
+    .ant-slider-rail {
+        height: 6px;
+    }
+
+    .ant-slider-track {
+        height: 6px;
+    }
+
+    .ant-slider-handle {
+        width: 24px;
+        height: 24px;
+        margin-top: -9px;
+    }
+
+    .props {
+        position: relative;
+        top: 0;
+        height: 100%;
+        overflow-y: auto;
+        padding-top: 20px;
+    }
+
+    .props-option {
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0 var(--base-padding);
+        padding-bottom: calc(var(--mobile-safe-area-bottom) + 120px);
+    }
+
+    .props-actions {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 16px var(--base-padding);
+        border-top: 1px solid #f0f0f0;
+        margin: 0 calc(-1 * var(--base-padding));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 15;
+    }
+
+    
+    .props-actions .ant-btn {
+        width: 100%;
+        height: 50px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .mobile-handle-bar {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        background: #ddd;
+        border-radius: 2px;
+        z-index: 10;
+    }
+
+    .mobile-title {
+        text-align: center;
+        padding: 20px var(--base-padding) 16px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #262626;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 0;
+    }
 }
 
 .brand-option {
