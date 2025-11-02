@@ -1,7 +1,7 @@
 import type { ExifParamsForm } from './types'
 import { DownloadOutlined, PlusOutlined } from '@ant-design/icons'
 import { Button, Flex, Form, Input, Radio, Select, Slider, Space, Switch, Tooltip, Typography, Upload } from 'antd'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useImageHandlers } from './hooks/useImageHandlers'
 
 import { BrandsList, getBrandUrl } from './utils/BrandUtils.ts'
@@ -41,14 +41,7 @@ function App() {
   const [isMobile, setIsMobile] = useState(false)
   const [isEditorOpen, setIsEditorOpen] = useState(false)
 
-  const { imgRef, imgUrl, formValue, handleAdd, handleDownload, handleFormChange, handleFontSizeChange, handleFontWeightChange, handleFontFamilyChange, handleScaleChange, handleExhibitionClick } = useImageHandlers(formRef, DefaultPictureExif, watermarkBg, watermarkTheme, visibleParams)
-
-  const invertLogoBrands = useMemo(() => new Set(['apple', 'sony']), [])
-  const normalizedBrand = useMemo(() => (formValue.brand || '').toLowerCase(), [formValue.brand])
-  const shouldInvertLogo = useMemo(() => visibleParams.brand && invertLogoBrands.has(normalizedBrand), [visibleParams.brand, normalizedBrand, invertLogoBrands])
-
-  const isLeftTextVisible = useMemo(() => visibleParams.model || visibleParams.date || visibleParams.brand, [visibleParams])
-  const isRightTextVisible = useMemo(() => visibleParams.device || visibleParams.gps, [visibleParams])
+  const { canvasRef, formValue, handleAdd, handleDownload, handleFormChange, handleFontSizeChange, handleFontWeightChange, handleFontFamilyChange, handleScaleChange, handleExhibitionClick } = useImageHandlers(formRef, DefaultPictureExif, watermarkBg, watermarkTheme, visibleParams, isMobile)
 
   // 移动端检测和触摸事件处理
   useEffect(() => {
@@ -68,9 +61,6 @@ function App() {
     setIsEditorOpen(!isEditorOpen)
   }
 
-  // 设置手势元素的ref
-  const previewBoardRef = useRef<HTMLDivElement>(null)
-  
   return (
     <div className="app-container">
       <div className="workspace">
@@ -86,44 +76,8 @@ function App() {
             </div>
           )}
 
-          <div className="preview-box">
-            <div ref={previewBoardRef} className="preview-board" id="preview">
-              <img ref={imgRef} className="preview-picture" src={imgUrl} alt="Preview" />
-              <div className={`preview ${watermarkBg === 'black' ? 'preview--dark' : 'preview--light'}`}>
-                <div className={`preview-info${watermarkTheme === 'glass' ? ' preview-info--glass' : ''}`}>
-                  <div className={`preview-info-left${!visibleParams.brand ? ' preview-info-left--no-logo' : ''}${(!isLeftTextVisible && !visibleParams.brand) ? ' preview-info-left--brand-only' : ''}`}>
-                    {visibleParams.model && (
-                      <div className="preview-info-model">{formValue.model}</div>
-                    )}
-                    {visibleParams.date && (
-                      <div className="preview-info-date">{formValue.date}</div>
-                    )}
-                    {visibleParams.brand && (
-                      <div className="preview-info-brand">
-                        <img
-                          src={formValue.brand_url}
-                          alt="Brand"
-                          className={shouldInvertLogo ? 'brand-logo--invert' : ''}
-                        />
-                      </div>
-                    )}
-                  </div>
-                  {isRightTextVisible && visibleParams.brand && (
-                    <div className="preview-info-split"></div>
-                  )}
-                  {isRightTextVisible && (
-                    <div className="preview-info-right">
-                      {visibleParams.device && (
-                        <div className="preview-info-device">{formValue.device}</div>
-                      )}
-                      {visibleParams.gps && (
-                        <div className="preview-info-gps">{formValue.gps}</div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+          <div className="preview-board" id="preview">
+            <canvas ref={canvasRef} className="preview-canvas" />
           </div>
 
           {!isMobile && (
@@ -201,7 +155,7 @@ function App() {
                   <Slider
                     className="mobile-scale-slider"
                     min={0.5}
-                    max={1}
+                    max={1.8}
                     step={0.05}
                     value={formValue.scale}
                     onChange={handleScaleChange}
@@ -291,7 +245,7 @@ function App() {
                       <Slider
                         className="scale-slider"
                         min={0.5}
-                        max={1}
+                        max={1.8}
                         step={0.05}
                         value={formValue.scale}
                         onChange={handleScaleChange}
@@ -412,7 +366,7 @@ function App() {
                       size={isMobile ? 'large' : 'middle'}
                       placeholder="大小"
                       value={formValue.fontSize}
-                      onChange={(value) => handleFontSizeChange(value as 'small' | 'normal' | 'large')}
+                      onChange={value => handleFontSizeChange(value as 'small' | 'normal' | 'large')}
                       style={{ flex: 1, minWidth: 100 }}
                     >
                       <Select.Option value="small">小</Select.Option>
@@ -423,7 +377,7 @@ function App() {
                       size={isMobile ? 'large' : 'middle'}
                       placeholder="粗细"
                       value={formValue.fontWeight}
-                      onChange={(value) => handleFontWeightChange(value as 'normal' | 'bold' | 'black')}
+                      onChange={value => handleFontWeightChange(value as 'normal' | 'bold' | 'black')}
                       style={{ flex: 1, minWidth: 100 }}
                     >
                       <Select.Option value="normal">正常</Select.Option>

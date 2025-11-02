@@ -6,7 +6,7 @@
 @import url('https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Bold.min.css');
 
 :root {
-    --banner-scale: 0.8;
+    --banner-scale: 1;
     --base-padding: 20px;
     --base-title-size: 18px;
     --base-text-size: 12px;
@@ -305,21 +305,19 @@ body {
         flex: none;
     }
 
-    .preview-box {
+    .preview-board {
         flex: 0.6;
         overflow: auto;
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 8px 0;
-    }
-
-    .preview-board {
         width: 100%;
         max-width: var(--preview-width);
         margin: 0;
         position: relative;
         box-sizing: border-box;
+        align-self: center;
     }
 
     .preview-picture {
@@ -348,32 +346,24 @@ body {
     }
 }
 
-.preview-box {
-    background: transparent;
-    box-sizing: border-box;
-    padding: 8px;
-}
-
-
 .preview-board {
     width: 100%;
     max-width: var(--preview-width);
     margin: 0 auto;
     background: transparent;
-    padding: 0;
+    padding: 8px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
 }
 
-/* 移动端预览面板特殊处理 */
-@media (max-width: 768px) {
-    .preview-board {
-        margin: 0;
-        align-self: center;
-    }
+.preview-canvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    width: auto;
+    margin: 0 auto;
 }
-
 
 .props-actions {
     display: flex;
@@ -923,7 +913,3 @@ body {
     font-weight: 500;
     color: #666;
 }
-
-
-
-

@@ -9,7 +9,7 @@ export const DefaultPictureExif = {
   device: '75mm f/1.8 1/33s ISO800',
   brand: 'leica',
   brand_url: './brand/leica.svg',
-  scale: 0.7,
+  scale: 1,
   fontSize: 'normal',
   fontWeight: 'bold',
   fontFamily: 'misans',
