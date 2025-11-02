@@ -11,7 +11,7 @@ export const DefaultPictureExif = {
   scale: 1,
   fontSize: 'normal',
   fontWeight: 'bold',
-  fontFamily: 'misans',
+  fontFamily: 'default',
 }
 
 export const ExhibitionImages = [

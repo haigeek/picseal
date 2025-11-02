@@ -327,12 +327,9 @@ body {
     margin-bottom: 16px;
     align-items: center;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
 }
 
-.props-actions .export-button {
-    margin-left: 0;
-}
 .theme-panel {
     margin: 0 0 16px;
     display: flex;
@@ -391,6 +388,26 @@ body {
 .props {
     position: sticky;
     top: 24px;
+}
+
+.props-actions-panel {
+    margin-bottom: 16px;
+}
+
+.props-actions-panel .ant-upload {
+    margin-right: 8px;
+}
+
+.props-actions-panel .sample-brand-control {
+    margin: 0;
+}
+
+.props-actions-panel .primary-action-group {
+    display: flex;
+}
+
+.props-actions-panel .action-button {
+    width: 140px;
 }
 
 

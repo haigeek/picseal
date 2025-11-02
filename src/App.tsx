@@ -75,46 +75,9 @@ function App() {
               </div>
             </div>
           )}
-
           <div className="preview-board" id="preview">
             <canvas ref={canvasRef} className="preview-canvas" />
           </div>
-
-          {!isMobile && (
-            <div className="theme-panel">
-              <Flex align="center" gap="small" wrap>
-                <Upload
-                  accept="image/*"
-                  beforeUpload={(file) => {
-                    handleAdd(file)
-                    return false
-                  }}
-                  fileList={[]}
-                >
-                  <Button type="primary" shape="round" icon={<PlusOutlined />} ghost>
-                    新建照片
-                  </Button>
-                </Upload>
-                <Flex align="center" gap="small" wrap className="sample-brand-control">
-                  <Typography.Text className="switch-title">示例品牌</Typography.Text>
-                  <Select
-                    allowClear
-                    placeholder="选择示例品牌"
-                    value={selectedSampleBrand}
-                    onChange={(value) => {
-                      setSelectedSampleBrand(value)
-                      if (value)
-                        handleExhibitionClick(value)
-                    }}
-                    onClear={() => setSelectedSampleBrand(undefined)}
-                    options={SampleBrandOptions}
-                    className="sample-brand-select"
-                    dropdownClassName="brand-dropdown"
-                  />
-                </Flex>
-              </Flex>
-            </div>
-          )}
 
           {isMobile && (
             <div className="mobile-controls">
@@ -210,6 +173,54 @@ function App() {
             </>
           )}
           <div className="props">
+            {!isMobile && (
+              <div className="props-actions-panel">
+                <Flex align="center" gap="small" wrap>
+                  <Flex align="center" gap="small" wrap className="primary-action-group">
+                    <Upload
+                      accept="image/*"
+                      beforeUpload={(file) => {
+                        handleAdd(file)
+                        return false
+                      }}
+                      fileList={[]}
+                    >
+                      <Button className="action-button" type="primary" shape="round" icon={<PlusOutlined />} ghost>
+                        新建照片
+                      </Button>
+                    </Upload>
+                    <Button
+                      className="action-button"
+                      type="primary"
+                      shape="round"
+                      icon={<DownloadOutlined />}
+                      onClick={() => {
+                        handleDownload(exifEnable)
+                      }}
+                    >
+                      导出照片
+                    </Button>
+                  </Flex>
+                  <Flex align="center" gap="small" wrap className="sample-brand-control">
+                    <Typography.Text className="switch-title">示例品牌</Typography.Text>
+                    <Select
+                      allowClear
+                      placeholder="选择示例品牌"
+                      value={selectedSampleBrand}
+                      onChange={(value) => {
+                        setSelectedSampleBrand(value)
+                        if (value)
+                          handleExhibitionClick(value)
+                      }}
+                      onClear={() => setSelectedSampleBrand(undefined)}
+                      options={SampleBrandOptions}
+                      className="sample-brand-select"
+                      dropdownClassName="brand-dropdown"
+                    />
+                  </Flex>
+                </Flex>
+              </div>
+            )}
             <div className="props-option">
               {!isMobile && (
                 <div className="props-theme-controls">
@@ -424,20 +435,6 @@ function App() {
                         />
                       </Tooltip>
                     </Flex>
-                    <Button
-                      className="export-button"
-                      type="primary"
-                      shape={isMobile ? 'default' : 'round'}
-                      icon={<DownloadOutlined />}
-                      onClick={() => {
-                        handleDownload(exifEnable)
-                        if (isMobile) {
-                          setIsEditorOpen(false)
-                        }
-                      }}
-                    >
-                      导出照片
-                    </Button>
                   </>
                 )}
               </div>
