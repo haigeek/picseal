@@ -1,6 +1,6 @@
 import type { ExifParamsForm } from './types'
 import { DownloadOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Flex, Form, Input, Radio, Select, Slider, Switch, Tooltip, Typography, Upload } from 'antd'
+import { Button, Flex, Form, Input, Radio, Select, Slider, Spin, Switch, Tooltip, Typography, Upload } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useImageHandlers } from './hooks/useImageHandlers'
 
@@ -41,7 +41,7 @@ function App() {
   const [isMobile, setIsMobile] = useState(false)
   const [isEditorOpen, setIsEditorOpen] = useState(false)
 
-  const { canvasRef, formValue, handleAdd, handleDownload, handleFormChange, handleFontSizeChange, handleFontWeightChange, handleFontFamilyChange, handleScaleChange, handleExhibitionClick } = useImageHandlers(formRef, DefaultPictureExif, watermarkBg, watermarkTheme, visibleParams, isMobile)
+  const { canvasRef, formValue, handleAdd, handleDownload, handleFormChange, handleFontSizeChange, handleFontWeightChange, handleFontFamilyChange, handleScaleChange, handleExhibitionClick, isLoadingImage } = useImageHandlers(formRef, DefaultPictureExif, watermarkBg, watermarkTheme, visibleParams, isMobile)
 
   // 移动端检测和触摸事件处理
   useEffect(() => {
@@ -71,9 +71,11 @@ function App() {
         vertical={isMobile}
       >
         <section className="preview-section" style={{ flex: 1 }}>
-          <div className="preview-surface">
-            <canvas ref={canvasRef} className="preview-canvas" />
-          </div>
+          <Spin spinning={isLoadingImage} tip="加载中..." size="large">
+            <div className="preview-surface">
+              <canvas ref={canvasRef} className="preview-canvas" />
+            </div>
+          </Spin>
 
           {isMobile && (
             <Flex vertical gap={12} className="mobile-actions">

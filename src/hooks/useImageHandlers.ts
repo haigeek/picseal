@@ -273,6 +273,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
   const imageRef = useRef<HTMLImageElement | null>(null)
   const [imageSize, setImageSize] = useState<CanvasSize>({ width: 0, height: 0 })
   const [uploadImgType, setUploadImgType] = useState<string>()
+  const [isLoadingImage, setIsLoadingImage] = useState(false)
   const [exifBlob, setExifBlob] = useState<Blob | null>(null)
   const objectUrlRef = useRef<string | null>(null)
   const brandCacheRef = useRef<Map<string, HTMLImageElement>>(new Map())
@@ -615,6 +616,7 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
   }, [formRef, initialFormValue, loadCanvasImage])
 
   const handleAdd = useCallback(async (file: RcFile): Promise<false> => {
+    setIsLoadingImage(true)
     try {
       const exifData = await exifr.parse(file)
       const parsedExif = parseExifData(exifData)
@@ -639,6 +641,9 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     catch (error) {
       console.error('Error parsing EXIF data:', error)
       message.error('无法识别照片特定数据，请换一张照片', 300)
+    }
+    finally {
+      setIsLoadingImage(false)
     }
     return false
   }, [formRef, formValue, loadCanvasImage, revokeObjectUrl])
@@ -742,5 +747,6 @@ export function useImageHandlers(formRef: any, initialFormValue: ExifParamsForm,
     handleFontFamilyChange,
     handleScaleChange,
     handleExhibitionClick,
+    isLoadingImage,
   }
 }
